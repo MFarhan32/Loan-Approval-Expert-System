@@ -34,10 +34,16 @@ from utils.auth import (
 from utils.validators import validate_signup, validate_application_form
 
 app = Flask(__name__)
-app.secret_key = "loan_ai_secret"
+app.secret_key = os.environ.get("SECRET_KEY", "loan_ai_secret")
 
-create_tables()
+# SQLite path
+DB_FILE = os.path.join(os.path.dirname(__file__), "database.db")
 
+# Initialize tables if database does not exist
+if not os.path.exists(DB_FILE):
+    create_tables()
+
+DEBUG_MODE = os.environ.get("DEBUG", "True") == "True"
 
 @app.context_processor
 def inject_globals():
@@ -466,5 +472,7 @@ def seed_demo():
     return redirect(url_for("admin_applications"))
 
 
+# ---------- Deployment configuration ----------
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=DEBUG_MODE)
