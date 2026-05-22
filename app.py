@@ -43,7 +43,7 @@ DB_FILE = os.path.join(os.path.dirname(__file__), "database.db")
 if not os.path.exists(DB_FILE):
     create_tables()
 
-DEBUG_MODE = os.environ.get("DEBUG", "True") == "True"
+# DEBUG_MODE = os.environ.get("DEBUG", "True") == "True"
 
 @app.context_processor
 def inject_globals():
@@ -475,4 +475,4 @@ def seed_demo():
 # ---------- Deployment configuration ----------
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=DEBUG_MODE)
+    app.run(host="0.0.0.0", port=port, debug=False)
