@@ -1,0 +1,278 @@
+{% extends "layouts/base.html" %}
+{% block title %}Loan Application — NexaBank AI{% endblock %}
+
+{% block sidebar %}
+{% set active_page = 'application' %}
+{% include 'partials/user_sidebar.html' %}
+{% endblock %}
+
+{% block topbar %}
+{% set show_back = true %}
+{% set back_url = '/dashboard' %}
+{% set back_label = 'Dashboard' %}
+{% include 'partials/page_topbar.html' %}
+{% endblock %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages" style="margin-bottom:20px;">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+<div class="page-header">
+    <span class="header-badge">Multi-step Form</span>
+    <h1>Loan Application</h1>
+    <p>Provide accurate details for AI-based evaluation using our expert system rules.</p>
+</div>
+
+<div class="form-card">
+    <div class="stepper-container">
+        <div class="stepper-progress" id="stepperProgress"></div>
+        <div class="step-node active" data-step="0">
+            <div class="step-circle">1</div>
+            <div class="step-label">Personal</div>
+        </div>
+        <div class="step-node" data-step="1">
+            <div class="step-circle">2</div>
+            <div class="step-label">Financial</div>
+        </div>
+        <div class="step-node" data-step="2">
+            <div class="step-circle">3</div>
+            <div class="step-label">Employment</div>
+        </div>
+        <div class="step-node" data-step="3">
+            <div class="step-circle">4</div>
+            <div class="step-label">Loan</div>
+        </div>
+        <div class="step-node" data-step="4">
+            <div class="step-circle">5</div>
+            <div class="step-label">Credit</div>
+        </div>
+    </div>
+
+    <form id="loanForm" action="/evaluate" method="POST">
+
+        <div class="form-step active">
+            <h2 class="step-title">Personal Information</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" value="{{ username }}" readonly>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone" placeholder="03XXXXXXXXX" required>
+                </div>
+                <div class="input-group">
+                    <label>CNIC Number</label>
+                    <input type="text" name="cnic" placeholder="XXXXX-XXXXXXX-X" required>
+                </div>
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" name="age" placeholder="Enter age" min="18" max="100" required>
+                </div>
+            </div>
+            <div class="button-group" style="justify-content: flex-end;">
+                <button type="button" class="next-btn">Next Step →</button>
+            </div>
+        </div>
+
+        <div class="form-step">
+            <h2 class="step-title">Financial Information</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Monthly Income (PKR)</label>
+                    <input type="number" name="income" placeholder="Monthly income" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Monthly Expenses (PKR)</label>
+                    <input type="number" name="expenses" placeholder="Monthly expenses" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Existing Debt (PKR)</label>
+                    <input type="number" name="existing_debt" placeholder="Existing debt amount" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Credit Score</label>
+                    <input type="number" name="credit_score" placeholder="300 - 850" min="300" max="850" required>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="button" class="prev-btn">← Back</button>
+                <button type="button" class="next-btn">Next Step →</button>
+            </div>
+        </div>
+
+        <div class="form-step">
+            <h2 class="step-title">Employment Details</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Employment Type</label>
+                    <select name="employment_type" required>
+                        <option value="">Select Option</option>
+                        <option value="salaried">Salaried</option>
+                        <option value="self_employed">Self Employed</option>
+                        <option value="business_owner">Business Owner</option>
+                        <option value="freelancer">Freelancer</option>
+                        <option value="government">Government Employee</option>
+                        <option value="unemployed">Unemployed</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Years at Current Job</label>
+                    <input type="number" name="job_years" placeholder="Years of experience" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Tax Filer Status</label>
+                    <select name="tax_filer" required>
+                        <option value="yes">Yes</option>
+                        <option value="no" selected>No</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="button" class="prev-btn">← Back</button>
+                <button type="button" class="next-btn">Next Step →</button>
+            </div>
+        </div>
+
+        <div class="form-step">
+            <h2 class="step-title">Loan Details</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Loan Amount Requested (PKR)</label>
+                    <input type="number" name="loan_amount" placeholder="Requested amount" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Loan Purpose</label>
+                    <select name="loan_purpose" required>
+                        <option value="">Select Purpose</option>
+                        <option value="home">Home / Mortgage</option>
+                        <option value="car">Car / Vehicle</option>
+                        <option value="education">Education</option>
+                        <option value="business">Business Expansion</option>
+                        <option value="medical">Medical Treatment</option>
+                        <option value="personal">Personal Loan</option>
+                        <option value="wedding">Wedding Expenses</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Loan Term (Months)</label>
+                    <select name="loan_term" required>
+                        <option value="12">12 Months (1 Year)</option>
+                        <option value="24">24 Months (2 Years)</option>
+                        <option value="36">36 Months (3 Years)</option>
+                        <option value="60" selected>60 Months (5 Years)</option>
+                        <option value="120">120 Months (10 Years)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="button" class="prev-btn">← Back</button>
+                <button type="button" class="next-btn">Next Step →</button>
+            </div>
+        </div>
+
+        <div class="form-step">
+            <h2 class="step-title">Credit History & Collateral</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Previous Defaults</label>
+                    <input type="number" name="defaults" value="0" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Successfully Repaid Loans</label>
+                    <input type="number" name="repaid_loans" value="0" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Number of Dependents</label>
+                    <input type="number" name="dependents" value="0" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>Collateral Offered</label>
+                    <select name="collateral" required>
+                        <option value="no" selected>No Collateral</option>
+                        <option value="yes">Yes, Property/Asset Collateral</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="button" class="prev-btn">← Back</button>
+                <button type="submit" class="submit-btn">Evaluate Application</button>
+            </div>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const steps = document.querySelectorAll(".form-step");
+const nextBtns = document.querySelectorAll(".next-btn");
+const prevBtns = document.querySelectorAll(".prev-btn");
+const stepNodes = document.querySelectorAll(".step-node");
+const stepperProgress = document.getElementById("stepperProgress");
+let currentStep = 0;
+
+function updateSteps() {
+    steps.forEach((step, index) => {
+        step.classList.toggle("active", index === currentStep);
+    });
+    stepNodes.forEach((node, index) => {
+        node.classList.remove("active", "completed");
+        if (index < currentStep) node.classList.add("completed");
+        else if (index === currentStep) node.classList.add("active");
+    });
+    stepperProgress.style.width = (currentStep / (steps.length - 1)) * 100 + "%";
+}
+
+function validateStep(stepIndex) {
+    const inputs = steps[stepIndex].querySelectorAll("input[required], select[required]");
+    let valid = true;
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            valid = false;
+            input.style.borderColor = "var(--status-rejected)";
+        } else {
+            input.style.borderColor = "var(--border-color)";
+        }
+    });
+    return valid;
+}
+
+nextBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        if (validateStep(currentStep)) {
+            currentStep++;
+            updateSteps();
+        } else if (typeof showToast === 'function') {
+            showToast("Please fill in all required fields on this step.", "error");
+        } else {
+            alert("Please fill in all required fields on this step.");
+        }
+    });
+});
+
+prevBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        currentStep--;
+        updateSteps();
+    });
+});
+
+document.querySelectorAll("input, select").forEach(el => {
+    el.addEventListener("input", () => {
+        el.style.borderColor = "var(--border-color)";
+    });
+});
+
+updateSteps();
+</script>
+{% endblock %}

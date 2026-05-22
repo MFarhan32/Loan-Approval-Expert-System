@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Result — NexaBank AI</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="result-page">
+
+    <div id="toast-root" class="toast-container" aria-live="polite"></div>
+
+    <nav class="result-page-nav">
+        <span class="logo-mini">NexaBank AI</span>
+        <a href="/dashboard" class="back-btn">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            Dashboard
+        </a>
+    </nav>
+
+    <div class="result-container">
+
+        <div class="result-header-card
+            {% if result.decision == 'APPROVED' %}approved-glow
+            {% elif result.decision == 'REJECTED' %}rejected-glow
+            {% else %}review-glow{% endif %}">
+
+            {% if result.decision == 'APPROVED' %}
+            <div class="decision-icon approved">
+                <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            {% elif result.decision == 'REJECTED' %}
+            <div class="decision-icon rejected">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            {% else %}
+            <div class="decision-icon review">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            {% endif %}
+
+            <span class="outcome-title">Inference Decision</span>
+            <div class="outcome-value
+                {% if result.decision == 'APPROVED' %}approved
+                {% elif result.decision == 'REJECTED' %}rejected
+                {% else %}review{% endif %}">
+                {{ result.decision }}
+            </div>
+
+            <div class="confidence-gauge-container">
+                <div class="circular-gauge">
+                    <svg width="140" height="140">
+                        <circle class="bg-circle" cx="70" cy="70" r="58"></circle>
+                        <circle class="progress-circle" id="progressCircle" cx="70" cy="70" r="58"
+                                stroke-dasharray="364" stroke-dashoffset="364"></circle>
+                    </svg>
+                    <span class="gauge-text">{{ result.confidence }}%</span>
+                </div>
+                <span class="gauge-label">System Confidence Score</span>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-item-card">
+                <span class="label">Certainty Factor</span>
+                <span class="value">{{ result.certainty_factor }}</span>
+            </div>
+            <div class="metric-item-card">
+                <span class="label">Risk Category</span>
+                <span class="value" style="
+                    {% if result.risk_level == 'LOW RISK' %}color: var(--status-approved);
+                    {% elif result.risk_level == 'HIGH RISK' %}color: var(--status-rejected);
+                    {% else %}color: var(--status-review);{% endif %}">{{ result.risk_level }}</span>
+            </div>
+            <div class="metric-item-card">
+                <span class="label">Estimated Monthly EMI</span>
+                <span class="value">Rs. {{ result.emi }}</span>
+            </div>
+            <div class="metric-item-card">
+                <span class="label">Interest Rate</span>
+                <span class="value">{{ result.interest_rate }}%</span>
+            </div>
+            <div class="metric-item-card">
+                <span class="label">Loan Term</span>
+                <span class="value">{{ result.loan_term }} months</span>
+            </div>
+            <div class="metric-item-card" style="grid-column: span 2;">
+                <span class="label">Recommended Limit</span>
+                <span class="value" style="color: var(--accent-gold);">Rs. {{ result.recommended_amount }}</span>
+            </div>
+        </div>
+
+        <div class="result-card cf-explainer" style="margin-bottom: 24px;">
+            <h2>How Certainty Factor Works</h2>
+            <p>Each fired rule contributes a CF value. Values are combined using the Mycin-style formula (positive + positive, negative + negative, or mixed). Final CF maps to decision: <strong>≥ 0.5 Approved</strong>, <strong>0 to 0.5 Manual Review</strong>, <strong>&lt; 0 Rejected</strong>.</p>
+        </div>
+
+        <div class="result-card" style="margin-bottom: 30px;">
+            <h2>Executive Summary</h2>
+            <p style="margin-top: 10px; line-height: 1.8;">{{ result.summary }}</p>
+        </div>
+
+        {% if result.rule_trace %}
+        <div class="table-container" style="margin-bottom: 30px;">
+            <div class="table-header-bar">
+                <h2 style="font-size:18px;font-weight:700;margin:0;">Inference Trace ({{ result.rule_trace|length }} rules fired)</h2>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table trace-table">
+                    <thead>
+                        <tr>
+                            <th>Rule ID</th>
+                            <th>Description</th>
+                            <th>CF</th>
+                            <th>Running CF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for step in result.rule_trace %}
+                        <tr>
+                            <td><code>{{ step.id }}</code></td>
+                            <td>{{ step.description }}</td>
+                            <td class="{% if step.cf >= 0 %}cf-pos{% else %}cf-neg{% endif %}">{{ step.cf }}</td>
+                            <td><strong>{{ step.running_cf }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="accordion-section">
+            <div class="accordion-item">
+                <button type="button" class="accordion-trigger">
+                    <span>Rule-based Explanation Trace</span>
+                    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="accordion-content">
+                    <ul>
+                        {% for rule in result.reasons %}
+                        <li>{{ rule }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button type="button" class="accordion-trigger">
+                    <span>Inference Rules Fired</span>
+                    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="accordion-content">
+                    <ul style="font-family: ui-monospace, monospace; font-size: 14px;">
+                        {% for r_id in result.fired_rules %}
+                        <li>Rule [{{ r_id }}] triggered based on submitted parameters</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group-center">
+            <a href="/application" class="btn-secondary">New Application</a>
+            {% if application_id %}
+            <a href="/application/detail/{{ application_id }}" class="btn-secondary">View Saved Application</a>
+            <a href="/my-report/pdf/{{ application_id }}" class="btn-secondary">Download PDF</a>
+            {% endif %}
+            <a href="/dashboard" class="btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const confidence = parseFloat("{{ result.confidence }}");
+        const progressCircle = document.getElementById("progressCircle");
+        const radius = progressCircle.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        progressCircle.style.strokeDasharray = circumference;
+        progressCircle.style.strokeDashoffset = circumference - (confidence / 100) * circumference;
+
+        {% if result.decision == 'APPROVED' %}
+        progressCircle.style.stroke = 'var(--status-approved)';
+        {% elif result.decision == 'REJECTED' %}
+        progressCircle.style.stroke = 'var(--status-rejected)';
+        {% else %}
+        progressCircle.style.stroke = 'var(--status-review)';
+        {% endif %}
+    });
+    </script>
+</body>
+</html>

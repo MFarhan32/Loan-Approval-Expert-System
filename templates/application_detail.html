@@ -1,0 +1,138 @@
+{% extends "layouts/base.html" %}
+{% block title %}Application #{{ app.id }} — NexaBank AI{% endblock %}
+
+{% block sidebar %}
+{% if is_admin %}
+{% set active_page = 'applications' %}
+{% include 'partials/admin_sidebar.html' %}
+{% else %}
+{% set active_page = 'reports' %}
+{% include 'partials/user_sidebar.html' %}
+{% endif %}
+{% endblock %}
+
+{% block topbar %}
+{% set show_back = true %}
+{% if is_admin %}
+{% set back_url = '/admin' %}
+{% else %}
+{% set back_url = '/my-report' %}
+{% endif %}
+{% set back_label = 'Back' %}
+{% include 'partials/page_topbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <span class="header-badge">Application #{{ app.id }}</span>
+    <h1>{{ app.user_name }}</h1>
+    <p>Submitted {{ app.created_at or 'N/A' }} — Decision: <strong>{{ app.decision }}</strong></p>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-item-card">
+        <span class="label">Certainty Factor</span>
+        <span class="value">{{ app.certainty_factor }}</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">Confidence</span>
+        <span class="value">{{ app.confidence or '—' }}%</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">Risk Level</span>
+        <span class="value">{{ app.risk_level or '—' }}</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">EMI ({{ app.loan_term or 60 }} mo)</span>
+        <span class="value">Rs. {{ app.emi or '—' }}</span>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="result-card">
+        <h2>Personal</h2>
+        <ul class="detail-list">
+            <li><span>Age</span><strong>{{ app.age }}</strong></li>
+            <li><span>Phone</span><strong>{{ app.phone or '—' }}</strong></li>
+            <li><span>CNIC</span><strong>{{ app.cnic or '—' }}</strong></li>
+        </ul>
+    </div>
+    <div class="result-card">
+        <h2>Financial</h2>
+        <ul class="detail-list">
+            <li><span>Income</span><strong>Rs. {{ app.income }}</strong></li>
+            <li><span>Expenses</span><strong>Rs. {{ app.expenses or 0 }}</strong></li>
+            <li><span>Existing Debt</span><strong>Rs. {{ app.existing_debt or 0 }}</strong></li>
+            <li><span>Credit Score</span><strong>{{ app.credit_score }}</strong></li>
+        </ul>
+    </div>
+    <div class="result-card">
+        <h2>Loan & Employment</h2>
+        <ul class="detail-list">
+            <li><span>Loan Amount</span><strong>Rs. {{ app.loan_amount }}</strong></li>
+            <li><span>Purpose</span><strong>{{ (app.loan_purpose or '—')|replace('_', ' ') }}</strong></li>
+            <li><span>Term</span><strong>{{ app.loan_term or 60 }} months</strong></li>
+            <li><span>Employment</span><strong>{{ (app.employment_type or '—')|replace('_', ' ') }}</strong></li>
+            <li><span>Job Years</span><strong>{{ app.job_years or 0 }}</strong></li>
+            <li><span>Tax Filer</span><strong>{{ app.tax_filer or 'no' }}</strong></li>
+            <li><span>Collateral</span><strong>{{ app.collateral or 'no' }}</strong></li>
+        </ul>
+    </div>
+</div>
+
+{% if app.summary %}
+<div class="result-card">
+    <h2>Summary</h2>
+    <p>{{ app.summary }}</p>
+</div>
+{% endif %}
+
+{% if app.rule_trace %}
+<div class="table-container">
+    <div class="table-header-bar">
+        <h2 style="font-size:18px;font-weight:700;margin:0;">Inference Trace</h2>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table data-table--responsive trace-table">
+            <thead>
+                <tr><th>Rule</th><th>Description</th><th>CF</th><th>Running CF</th></tr>
+            </thead>
+            <tbody>
+                {% for step in app.rule_trace %}
+                <tr>
+                    <td data-label="Rule"><code>{{ step.id }}</code></td>
+                    <td data-label="Description">{{ step.description }}</td>
+                    <td data-label="CF" class="{% if step.cf >= 0 %}cf-pos{% else %}cf-neg{% endif %}">{{ step.cf }}</td>
+                    <td data-label="Running CF"><strong>{{ step.running_cf }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if is_admin and app.decision == 'MANUAL REVIEW' %}
+<div class="result-card admin-action-card">
+    <h2>Admin Decision (Manual Review)</h2>
+    <p>Override the pending review status:</p>
+    <div class="btn-group-center" style="justify-content:flex-start;margin:16px 0 0;">
+        <form method="POST" action="/admin/application/{{ app.id }}/decision" style="display:inline;">
+            <input type="hidden" name="decision" value="APPROVED">
+            <button type="submit" class="btn-primary">Approve</button>
+        </form>
+        <form method="POST" action="/admin/application/{{ app.id }}/decision" style="display:inline;">
+            <input type="hidden" name="decision" value="REJECTED">
+            <button type="submit" class="btn-secondary" style="border-color:var(--status-rejected);color:var(--status-rejected);">Reject</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="btn-group-center">
+    {% if not is_admin %}
+    <a href="/my-report/pdf/{{ app.id }}" class="btn-primary">Download PDF</a>
+    {% endif %}
+    <a href="{% if is_admin %}/admin{% else %}/my-report{% endif %}" class="btn-secondary">Back to List</a>
+</div>
+{% endblock %}

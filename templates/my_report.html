@@ -1,0 +1,76 @@
+{% extends "layouts/base.html" %}
+{% block title %}My Reports — NexaBank AI{% endblock %}
+
+{% block sidebar %}
+{% set active_page = 'reports' %}
+{% include 'partials/user_sidebar.html' %}
+{% endblock %}
+
+{% block topbar %}
+{% set show_back = true %}
+{% set back_url = '/dashboard' %}
+{% set back_label = 'Dashboard' %}
+{% include 'partials/page_topbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <span class="header-badge">Application History</span>
+    <h1>My Loan Reports</h1>
+    <p>View details or download PDF for each application.</p>
+</div>
+
+<div class="table-container">
+    <div class="table-header-bar">
+        <h2 style="font-size:18px;font-weight:700;margin:0;">Recent Applications</h2>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table data-table--responsive">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Loan Amount</th>
+                    <th>Income</th>
+                    <th>Decision</th>
+                    <th>CF</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td data-label="ID">#{{ app.id }}</td>
+                    <td class="col-money" data-label="Loan Amount" style="font-weight:700;">Rs. {{ app.loan_amount }}</td>
+                    <td class="col-money" data-label="Income">Rs. {{ app.income }}</td>
+                    <td class="col-decision" data-label="Decision">
+                        {% if app.decision == 'APPROVED' %}
+                            <span class="badge approved">Approved</span>
+                        {% elif app.decision == 'REJECTED' %}
+                            <span class="badge rejected">Rejected</span>
+                        {% else %}
+                            <span class="badge review">Review</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-cf" data-label="CF">{{ app.certainty_factor }}</td>
+                    <td data-label="Date">{{ app.created_at or '—' }}</td>
+                    <td data-label="Actions" class="action-cell">
+                        <a href="/application/detail/{{ app.id }}" class="btn-link">View</a>
+                        <a href="/my-report/pdf/{{ app.id }}" class="btn-link">PDF</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <h3>No applications yet</h3>
+                            <a href="/application" class="btn-primary" style="margin-top:16px;display:inline-flex;">Apply for a Loan</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

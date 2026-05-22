@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard — NexaBank AI{% endblock %}
+
+{% block sidebar %}
+{% set active_page = 'dashboard' %}
+{% include 'partials/user_sidebar.html' %}
+{% endblock %}
+
+{% block topbar %}
+{% set show_back = false %}
+{% include 'partials/page_topbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="welcome-panel">
+    <span class="header-badge">Applicant Portal</span>
+    <h1>{% if current_user %}Welcome, {{ current_user }}{% else %}User Dashboard{% endif %}</h1>
+    <p>Submit loan applications, monitor risk levels in real time, and track decisions from our rule-based expert system.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <h2>{{ total_applications }}</h2>
+            <p>Total Applications</p>
+        </div>
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h2>{{ approved }}</h2>
+            <p>Approved Loans</p>
+        </div>
+        <div class="stat-icon" style="color: var(--status-approved);">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h2>{{ rejected }}</h2>
+            <p>Rejected Loans</p>
+        </div>
+        <div class="stat-icon" style="color: var(--status-rejected);">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <a href="/application" class="action-card">
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <h3>New Application</h3>
+        <p>Start a multi-step loan form and get an instant AI evaluation.</p>
+        <span class="action-link">Apply now →</span>
+    </a>
+    <a href="/my-report" class="action-card">
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3>View Reports</h3>
+        <p>Review history and status of all your submitted applications.</p>
+        <span class="action-link">Open reports →</span>
+    </a>
+    <a href="/my-chart" class="action-card">
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Analytics</h3>
+        <p>Visual breakdown of approval, rejection, and review outcomes.</p>
+        <span class="action-link">View charts →</span>
+    </a>
+</div>
+
+<div class="result-card">
+    <h2>How it works</h2>
+    <p>Our expert system applies banking risk rules and certainty-factor scoring to evaluate your profile. Each decision includes a transparent explanation of which rules fired and why.</p>
+</div>
+{% endblock %}

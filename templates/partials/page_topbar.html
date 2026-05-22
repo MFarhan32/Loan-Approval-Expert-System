@@ -1,0 +1,18 @@
+<header class="page-topbar">
+    <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        {% if show_back %}
+        <a href="{{ back_url|default('/dashboard') }}" class="back-btn">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            {{ back_label|default('Back') }}
+        </a>
+        {% endif %}
+    </div>
+    {% if current_user %}
+    <div class="topbar-user">
+        <span class="topbar-greeting">Hello, <strong>{{ current_user }}</strong></span>
+    </div>
+    {% endif %}
+</header>

@@ -1,0 +1,29 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Create Account — NexaBank AI{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card">
+    <h2>Create account</h2>
+    <p class="form-hint">Register to submit loan applications and track AI decisions.</p>
+
+    <div class="form-group">
+        <label for="signup_name">Full name</label>
+        <input type="text" id="signup_name" placeholder="Your full name" required autocomplete="name">
+    </div>
+    <div class="form-group">
+        <label for="signup_email">Email address</label>
+        <input type="email" id="signup_email" placeholder="you@example.com" required autocomplete="email">
+    </div>
+    <div class="form-group">
+        <label for="signup_password">Password</label>
+        <input type="password" id="signup_password" placeholder="Create a secure password" required autocomplete="new-password">
+    </div>
+
+    <button type="button" class="btn-primary" style="width:100%;" onclick="signupUser()">Create Account</button>
+
+    <p class="switch-text">
+        Already have an account?
+        <a href="/">Sign in</a>
+    </p>
+</div>
+{% endblock %}

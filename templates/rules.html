@@ -1,0 +1,66 @@
+{% extends "layouts/base.html" %}
+{% block title %}Knowledge Base — NexaBank AI{% endblock %}
+
+{% block sidebar %}
+{% if user_role == 'admin' %}
+{% set active_page = 'rules' %}
+{% include 'partials/admin_sidebar.html' %}
+{% else %}
+{% set active_page = 'rules' %}
+{% include 'partials/user_sidebar.html' %}
+{% endif %}
+{% endblock %}
+
+{% block topbar %}
+{% set show_back = true %}
+{% if user_role == 'admin' %}
+{% set back_url = '/admin-dashboard' %}
+{% else %}
+{% set back_url = '/dashboard' %}
+{% endif %}
+{% set back_label = 'Dashboard' %}
+{% include 'partials/page_topbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <span class="header-badge">Expert System</span>
+    <h1>Rules Knowledge Base</h1>
+    <p>{{ rules_count }} production rules used by forward-chaining inference. Each rule has a certainty factor (CF) when its condition matches applicant data.</p>
+</div>
+
+<div class="table-container">
+    <div class="table-header-bar">
+        <h2 style="font-size:18px;font-weight:700;margin:0;">All Inference Rules</h2>
+    </div>
+    <div class="table-scroll">
+        <table class="data-table data-table--responsive">
+            <thead>
+                <tr>
+                    <th>Rule ID</th>
+                    <th>Description</th>
+                    <th>CF</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rule in rules %}
+                <tr>
+                    <td data-label="Rule ID"><code>{{ rule.id }}</code></td>
+                    <td data-label="Description">{{ rule.description }}</td>
+                    <td data-label="CF" class="{% if rule.cf >= 0 %}cf-pos{% else %}cf-neg{% endif %}">{{ rule.cf }}</td>
+                    <td data-label="Type">
+                        <span class="badge {% if rule.cf >= 0 %}approved{% else %}rejected{% endif %}">{{ rule.cf_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="result-card">
+    <h2>Decision Thresholds</h2>
+    <p>After all matching rules are combined: <strong>CF ≥ 0.5 → APPROVED</strong>, <strong>0 ≤ CF &lt; 0.5 → MANUAL REVIEW</strong>, <strong>CF &lt; 0 → REJECTED</strong>. Confidence % is derived from final CF.</p>
+</div>
+{% endblock %}
