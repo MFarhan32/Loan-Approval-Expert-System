@@ -29,6 +29,36 @@
     <p>Provide accurate details for AI-based evaluation using our expert system rules.</p>
 </div>
 
+<style>
+.field-error {
+    color: var(--status-rejected);
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+    align-items: center;
+    gap: 4px;
+}
+.field-error.visible {
+    display: flex;
+}
+
+.input-group input.is-invalid,
+.input-group select.is-invalid {
+    border-color: var(--status-rejected) !important;
+    background: rgba(244, 63, 94, 0.04);
+}
+.input-group input.is-valid,
+.input-group select.is-valid {
+    border-color: var(--status-approved) !important;
+}
+.input-hint {
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    margin-top: 4px;
+    display: block;
+}
+</style>
+
 <div class="form-card">
     <div class="stepper-container">
         <div class="stepper-progress" id="stepperProgress"></div>
@@ -56,6 +86,7 @@
 
     <form id="loanForm" action="/evaluate" method="POST">
 
+        <!-- STEP 1: Personal Information -->
         <div class="form-step active">
             <h2 class="step-title">Personal Information</h2>
             <div class="input-grid">
@@ -65,54 +96,66 @@
                 </div>
                 <div class="input-group">
                     <label>Phone Number</label>
-                    <input type="text" name="phone" placeholder="03XXXXXXXXX" required>
+                    <input type="text" name="phone" id="phone" placeholder="03XXXXXXXXX" required maxlength="11" autocomplete="off">
+                    <span class="input-hint">Format: 03XXXXXXXXX (11 digits)</span>
+                    <div class="field-error" id="phone-error">Phone number must start with 03 and be exactly 11 digits.</div>
                 </div>
                 <div class="input-group">
                     <label>CNIC Number</label>
-                    <input type="text" name="cnic" placeholder="XXXXX-XXXXXXX-X" required>
+                    <input type="text" name="cnic" id="cnic" placeholder="XXXXX-XXXXXXX-X" required maxlength="15" autocomplete="off">
+                    <span class="input-hint">Format: XXXXX-XXXXXXX-X (with dashes)</span>
+                    <div class="field-error" id="cnic-error">CNIC must follow format XXXXX-XXXXXXX-X.</div>
                 </div>
                 <div class="input-group">
                     <label>Age</label>
-                    <input type="number" name="age" placeholder="Enter age" min="18" max="100" required>
+                    <input type="number" name="age" id="age" placeholder="Enter age" min="18" max="100" required>
+                    <div class="field-error" id="age-error">Age must be between 18 and 100.</div>
                 </div>
             </div>
             <div class="button-group" style="justify-content: flex-end;">
-                <button type="button" class="next-btn">Next Step →</button>
+                <button type="button" class="next-btn" data-step="0">Next Step →</button>
             </div>
         </div>
 
+        <!-- STEP 2: Financial Information -->
         <div class="form-step">
             <h2 class="step-title">Financial Information</h2>
             <div class="input-grid">
                 <div class="input-group">
                     <label>Monthly Income (PKR)</label>
-                    <input type="number" name="income" placeholder="Monthly income" min="0" required>
+                    <input type="number" name="income" id="income" placeholder="Monthly income" min="0" required>
+                    <div class="field-error" id="income-error">Income cannot be negative.</div>
                 </div>
                 <div class="input-group">
                     <label>Monthly Expenses (PKR)</label>
-                    <input type="number" name="expenses" placeholder="Monthly expenses" min="0" required>
+                    <input type="number" name="expenses" id="expenses" placeholder="Monthly expenses" min="0" required>
+                    <div class="field-error" id="expenses-error">Expenses cannot be negative.</div>
                 </div>
                 <div class="input-group">
                     <label>Existing Debt (PKR)</label>
-                    <input type="number" name="existing_debt" placeholder="Existing debt amount" min="0" required>
+                    <input type="number" name="existing_debt" id="existing_debt" placeholder="Existing debt amount" min="0" required>
+                    <div class="field-error" id="existing_debt-error">Debt amount cannot be negative.</div>
                 </div>
                 <div class="input-group">
                     <label>Credit Score</label>
-                    <input type="number" name="credit_score" placeholder="300 - 850" min="300" max="850" required>
+                    <input type="number" name="credit_score" id="credit_score" placeholder="300 - 850" min="300" max="850" required>
+                    <span class="input-hint">Valid range: 300 to 850</span>
+                    <div class="field-error" id="credit_score-error">Credit score must be between 300 and 850.</div>
                 </div>
             </div>
             <div class="button-group">
                 <button type="button" class="prev-btn">← Back</button>
-                <button type="button" class="next-btn">Next Step →</button>
+                <button type="button" class="next-btn" data-step="1">Next Step →</button>
             </div>
         </div>
 
+        <!-- STEP 3: Employment Details -->
         <div class="form-step">
             <h2 class="step-title">Employment Details</h2>
             <div class="input-grid">
                 <div class="input-group">
                     <label>Employment Type</label>
-                    <select name="employment_type" required>
+                    <select name="employment_type" id="employment_type" required>
                         <option value="">Select Option</option>
                         <option value="salaried">Salaried</option>
                         <option value="self_employed">Self Employed</option>
@@ -122,10 +165,12 @@
                         <option value="unemployed">Unemployed</option>
                         <option value="other">Other</option>
                     </select>
+                    <div class="field-error" id="employment_type-error">Please select an employment type.</div>
                 </div>
                 <div class="input-group">
                     <label>Years at Current Job</label>
-                    <input type="number" name="job_years" placeholder="Years of experience" min="0" required>
+                    <input type="number" name="job_years" id="job_years" placeholder="Years of experience" min="0" required>
+                    <div class="field-error" id="job_years-error">Years cannot be negative.</div>
                 </div>
                 <div class="input-group">
                     <label>Tax Filer Status</label>
@@ -137,20 +182,22 @@
             </div>
             <div class="button-group">
                 <button type="button" class="prev-btn">← Back</button>
-                <button type="button" class="next-btn">Next Step →</button>
+                <button type="button" class="next-btn" data-step="2">Next Step →</button>
             </div>
         </div>
 
+        <!-- STEP 4: Loan Details -->
         <div class="form-step">
             <h2 class="step-title">Loan Details</h2>
             <div class="input-grid">
                 <div class="input-group">
                     <label>Loan Amount Requested (PKR)</label>
-                    <input type="number" name="loan_amount" placeholder="Requested amount" min="0" required>
+                    <input type="number" name="loan_amount" id="loan_amount" placeholder="Requested amount" min="1" required>
+                    <div class="field-error" id="loan_amount-error">Loan amount must be greater than 0.</div>
                 </div>
                 <div class="input-group">
                     <label>Loan Purpose</label>
-                    <select name="loan_purpose" required>
+                    <select name="loan_purpose" id="loan_purpose" required>
                         <option value="">Select Purpose</option>
                         <option value="home">Home / Mortgage</option>
                         <option value="car">Car / Vehicle</option>
@@ -161,6 +208,7 @@
                         <option value="wedding">Wedding Expenses</option>
                         <option value="other">Other</option>
                     </select>
+                    <div class="field-error" id="loan_purpose-error">Please select a loan purpose.</div>
                 </div>
                 <div class="input-group">
                     <label>Loan Term (Months)</label>
@@ -175,10 +223,11 @@
             </div>
             <div class="button-group">
                 <button type="button" class="prev-btn">← Back</button>
-                <button type="button" class="next-btn">Next Step →</button>
+                <button type="button" class="next-btn" data-step="3">Next Step →</button>
             </div>
         </div>
 
+        <!-- STEP 5: Credit History & Collateral -->
         <div class="form-step">
             <h2 class="step-title">Credit History & Collateral</h2>
             <div class="input-grid">
@@ -215,12 +264,161 @@
 {% block scripts %}
 <script>
 const steps = document.querySelectorAll(".form-step");
-const nextBtns = document.querySelectorAll(".next-btn");
-const prevBtns = document.querySelectorAll(".prev-btn");
 const stepNodes = document.querySelectorAll(".step-node");
 const stepperProgress = document.getElementById("stepperProgress");
 let currentStep = 0;
 
+/* ── Regex validators ── */
+const PHONE_RE = /^03\d{9}$/;
+const CNIC_RE  = /^\d{5}-\d{7}-\d$/;
+
+/* ── CNIC auto-formatter: inserts dashes as user types ── */
+document.getElementById("cnic").addEventListener("input", function () {
+    let v = this.value.replace(/[^\d]/g, "");          // digits only
+    if (v.length > 5)  v = v.slice(0,5) + "-" + v.slice(5);
+    if (v.length > 13) v = v.slice(0,13) + "-" + v.slice(13);
+    this.value = v.slice(0, 15);
+    clearFieldError("cnic");
+});
+
+/* ── Phone: only allow digits ── */
+document.getElementById("phone").addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 11);
+    clearFieldError("phone");
+});
+
+/* ── Generic input listeners to clear errors on type ── */
+["age","income","expenses","existing_debt","credit_score","job_years","loan_amount"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", () => clearFieldError(id));
+});
+["employment_type","loan_purpose"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => clearFieldError(id));
+});
+
+/* ── Show / clear field-level errors ── */
+function showFieldError(fieldId, msg) {
+    const input = document.getElementById(fieldId) || document.querySelector(`[name="${fieldId}"]`);
+    const errEl = document.getElementById(fieldId + "-error");
+    if (input)  input.classList.add("is-invalid");
+    if (errEl) {
+        if (msg) errEl.textContent = "⚠ " + msg;
+        errEl.classList.add("visible");
+    }
+}
+
+function clearFieldError(fieldId) {
+    const input = document.getElementById(fieldId) || document.querySelector(`[name="${fieldId}"]`);
+    const errEl = document.getElementById(fieldId + "-error");
+    if (input)  { input.classList.remove("is-invalid"); input.classList.add("is-valid"); }
+    if (errEl)  errEl.classList.remove("visible");
+}
+
+/* ── Per-step validation logic ── */
+function validateStep(stepIndex) {
+    let valid = true;
+
+    if (stepIndex === 0) {
+        // Phone
+        const phone = (document.getElementById("phone").value || "").trim();
+        if (!PHONE_RE.test(phone)) {
+            showFieldError("phone", "Phone must start with 03 and be exactly 11 digits.");
+            valid = false;
+        } else clearFieldError("phone");
+
+        // CNIC
+        const cnic = (document.getElementById("cnic").value || "").trim();
+        if (!CNIC_RE.test(cnic)) {
+            showFieldError("cnic", "CNIC format must be XXXXX-XXXXXXX-X.");
+            valid = false;
+        } else clearFieldError("cnic");
+
+        // Age
+        const age = parseInt(document.getElementById("age").value);
+        if (isNaN(age) || age < 18 || age > 100) {
+            showFieldError("age", "Age must be between 18 and 100.");
+            valid = false;
+        } else clearFieldError("age");
+    }
+
+    if (stepIndex === 1) {
+        // Income
+        const income = parseFloat(document.getElementById("income").value);
+        if (isNaN(income) || income < 0) {
+            showFieldError("income", "Income cannot be negative or empty.");
+            valid = false;
+        } else clearFieldError("income");
+
+        // Expenses
+        const expenses = parseFloat(document.getElementById("expenses").value);
+        if (isNaN(expenses) || expenses < 0) {
+            showFieldError("expenses", "Expenses cannot be negative or empty.");
+            valid = false;
+        } else clearFieldError("expenses");
+
+        // Existing debt
+        const debt = parseFloat(document.getElementById("existing_debt").value);
+        if (isNaN(debt) || debt < 0) {
+            showFieldError("existing_debt", "Debt amount cannot be negative or empty.");
+            valid = false;
+        } else clearFieldError("existing_debt");
+
+        // Credit score
+        const cs = parseInt(document.getElementById("credit_score").value);
+        if (isNaN(cs) || cs < 300 || cs > 850) {
+            showFieldError("credit_score", "Credit score must be between 300 and 850.");
+            valid = false;
+        } else clearFieldError("credit_score");
+    }
+
+    if (stepIndex === 2) {
+        // Employment type
+        const emp = document.getElementById("employment_type").value;
+        if (!emp) {
+            showFieldError("employment_type", "Please select an employment type.");
+            valid = false;
+        } else clearFieldError("employment_type");
+
+        // Job years
+        const jy = parseFloat(document.getElementById("job_years").value);
+        if (isNaN(jy) || jy < 0) {
+            showFieldError("job_years", "Years at job cannot be negative or empty.");
+            valid = false;
+        } else clearFieldError("job_years");
+    }
+
+    if (stepIndex === 3) {
+        // Loan amount
+        const la = parseFloat(document.getElementById("loan_amount").value);
+        if (isNaN(la) || la <= 0) {
+            showFieldError("loan_amount", "Loan amount must be greater than 0.");
+            valid = false;
+        } else clearFieldError("loan_amount");
+
+        // Loan purpose
+        const lp = document.getElementById("loan_purpose").value;
+        if (!lp) {
+            showFieldError("loan_purpose", "Please select a loan purpose.");
+            valid = false;
+        } else clearFieldError("loan_purpose");
+    }
+
+    // Fallback: check any remaining required fields that are empty
+    if (valid) {
+        const inputs = steps[stepIndex].querySelectorAll("input[required], select[required]");
+        inputs.forEach(input => {
+            if (!input.value.trim()) {
+                input.classList.add("is-invalid");
+                valid = false;
+            }
+        });
+    }
+
+    return valid;
+}
+
+/* ── Stepper UI update ── */
 function updateSteps() {
     steps.forEach((step, index) => {
         step.classList.toggle("active", index === currentStep);
@@ -233,44 +431,54 @@ function updateSteps() {
     stepperProgress.style.width = (currentStep / (steps.length - 1)) * 100 + "%";
 }
 
-function validateStep(stepIndex) {
-    const inputs = steps[stepIndex].querySelectorAll("input[required], select[required]");
-    let valid = true;
-    inputs.forEach(input => {
-        if (!input.value.trim()) {
-            valid = false;
-            input.style.borderColor = "var(--status-rejected)";
-        } else {
-            input.style.borderColor = "var(--border-color)";
-        }
-    });
-    return valid;
-}
-
-nextBtns.forEach(btn => {
+/* ── Next buttons ── */
+document.querySelectorAll(".next-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         if (validateStep(currentStep)) {
             currentStep++;
             updateSteps();
-        } else if (typeof showToast === 'function') {
-            showToast("Please fill in all required fields on this step.", "error");
+            window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
-            alert("Please fill in all required fields on this step.");
+            // Scroll to first error within this step
+            const firstErr = steps[currentStep].querySelector(".is-invalid");
+            if (firstErr) firstErr.focus();
+            if (typeof showToast === "function") {
+                showToast("Please fix the errors highlighted below.", "error");
+            }
         }
     });
 });
 
-prevBtns.forEach(btn => {
+/* ── Prev buttons ── */
+document.querySelectorAll(".prev-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         currentStep--;
         updateSteps();
+        window.scrollTo({ top: 0, behavior: "smooth" });
     });
 });
 
-document.querySelectorAll("input, select").forEach(el => {
-    el.addEventListener("input", () => {
-        el.style.borderColor = "var(--border-color)";
-    });
+/* ── Final submit guard ── */
+document.getElementById("loanForm").addEventListener("submit", function (e) {
+    // Re-validate all steps before final submit
+    let allValid = true;
+    let firstBadStep = -1;
+    for (let i = 0; i < 4; i++) {
+        if (!validateStep(i)) {
+            allValid = false;
+            if (firstBadStep === -1) firstBadStep = i;
+        }
+    }
+    if (!allValid) {
+        e.preventDefault();
+        currentStep = firstBadStep;
+        updateSteps();
+        if (typeof showToast === "function") {
+            showToast("Please fix the errors on this step before submitting.", "error");
+        }
+        const firstErr = steps[currentStep].querySelector(".is-invalid");
+        if (firstErr) firstErr.focus();
+    }
 });
 
 updateSteps();
