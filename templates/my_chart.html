@@ -41,7 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const colorsMap = {
             'APPROVED': '#10b981',
             'REJECTED': '#f43f5e',
-            'MANUAL REVIEW': '#f59e0b'
+            'MANUAL REVIEW': '#f59e0b',
+            'CONDITIONAL': '#a78bfa'
         };
         const backgroundColors = labels.map(label => colorsMap[label] || '#6366f1');
         const ctx = document.getElementById('userChart').getContext('2d');

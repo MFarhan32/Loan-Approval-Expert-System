@@ -26,7 +26,17 @@
 <div class="page-header">
     <span class="header-badge">Application #{{ app.id }}</span>
     <h1>{{ app.user_name }}</h1>
-    <p>Submitted {{ app.created_at or 'N/A' }} — Decision: <strong>{{ app.decision }}</strong></p>
+    <p>Submitted {{ app.created_at or 'N/A' }} — Decision:
+        {% if app.decision == 'APPROVED' %}
+            <span class="badge approved">Approved</span>
+        {% elif app.decision == 'REJECTED' %}
+            <span class="badge rejected">Rejected</span>
+        {% elif app.decision == 'CONDITIONAL' %}
+            <span class="badge conditional">Conditional</span>
+        {% else %}
+            <span class="badge review">Manual Review</span>
+        {% endif %}
+    </p>
 </div>
 
 <div class="metrics-grid">
@@ -78,12 +88,46 @@
             <li><span>Collateral</span><strong>{{ app.collateral or 'no' }}</strong></li>
         </ul>
     </div>
+    <div class="result-card">
+        <h2>Credit History</h2>
+        <ul class="detail-list">
+            <li><span>Defaults</span><strong>{{ app.defaults or 0 }}</strong></li>
+            <li><span>Late Payments</span><strong>{{ app.late_payments or 0 }}</strong></li>
+            <li><span>Bankruptcies</span><strong>{{ app.bankruptcies or 0 }}</strong></li>
+            <li><span>Repaid Loans</span><strong>{{ app.repaid_loans or 0 }}</strong></li>
+        </ul>
+    </div>
 </div>
 
 {% if app.summary %}
 <div class="result-card">
     <h2>Summary</h2>
     <p>{{ app.summary }}</p>
+    {% if app.explanation %}
+    <pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.7;margin-top:12px;opacity:0.85;">{{ app.explanation }}</pre>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if app.backward_analysis and app.backward_analysis.supporting_rules %}
+<div class="result-card">
+    <h2>Backward Chaining Analysis</h2>
+    {% if app.backward_analysis.blocking_rules %}
+    <h3 style="font-size:14px;margin-bottom:8px;color:var(--status-rejected);">Blocking Rules</h3>
+    <ul style="margin-bottom:12px;">
+        {% for r in app.backward_analysis.blocking_rules %}
+        <li style="font-size:13px;margin-bottom:4px;"><code>{{ r.id }}</code> {{ r.description }} (CF={{ r.cf }})</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if app.backward_analysis.missing_rules %}
+    <h3 style="font-size:14px;margin-bottom:8px;color:var(--status-review);">Improvement Suggestions</h3>
+    <ul>
+        {% for r in app.backward_analysis.missing_rules %}
+        <li style="font-size:13px;margin-bottom:4px;">{{ r.description }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </div>
 {% endif %}
 
@@ -112,9 +156,9 @@
 </div>
 {% endif %}
 
-{% if is_admin and app.decision == 'MANUAL REVIEW' %}
+{% if is_admin and app.decision in ('MANUAL REVIEW', 'CONDITIONAL') %}
 <div class="result-card admin-action-card">
-    <h2>Admin Decision (Manual Review)</h2>
+    <h2>Admin Decision Override</h2>
     <p>Override the pending review status:</p>
     <div class="btn-group-center" style="justify-content:flex-start;margin:16px 0 0;">
         <form method="POST" action="/admin/application/{{ app.id }}/decision" style="display:inline;">

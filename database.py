@@ -8,13 +8,15 @@ APPLICATION_COLUMNS = [
     ("cnic", "TEXT"),
     ("expenses", "INTEGER"),
     ("existing_debt", "INTEGER"),
-    ("job_years", "INTEGER"),
+    ("job_years", "REAL"),
     ("tax_filer", "TEXT"),
     ("loan_purpose", "TEXT"),
     ("loan_term", "INTEGER"),
     ("defaults", "INTEGER"),
     ("repaid_loans", "INTEGER"),
     ("dependents", "INTEGER"),
+    ("late_payments", "INTEGER"),
+    ("bankruptcies", "INTEGER"),
     ("collateral", "TEXT"),
     ("confidence", "REAL"),
     ("risk_level", "TEXT"),
@@ -25,6 +27,9 @@ APPLICATION_COLUMNS = [
     ("fired_rules", "TEXT"),
     ("reasons", "TEXT"),
     ("rule_trace", "TEXT"),
+    ("backward_analysis", "TEXT"),
+    ("explanation", "TEXT"),
+    ("inference_method", "TEXT"),
     ("created_at", "TEXT"),
 ]
 
@@ -85,9 +90,12 @@ def create_tables():
 
 
 def save_application(cursor, user_name, form_data, result):
-    fired_rules = json.dumps(result.get("fired_rules", []))
-    reasons = json.dumps(result.get("reasons", []))
-    rule_trace = json.dumps(result.get("rule_trace", []))
+    fired_rules     = json.dumps(result.get("fired_rules", []))
+    reasons         = json.dumps(result.get("reasons", []))
+    rule_trace      = json.dumps(result.get("rule_trace", []))
+    backward        = json.dumps(result.get("backward_analysis", {}))
+    explanation     = result.get("explanation", "")
+    inference_method = result.get("inference_method", "Forward Chaining + CF")
 
     cursor.execute(
         """
@@ -95,10 +103,12 @@ def save_application(cursor, user_name, form_data, result):
             user_name, age, credit_score, income, loan_amount, employment_type,
             decision, certainty_factor, phone, cnic, expenses, existing_debt,
             job_years, tax_filer, loan_purpose, loan_term, defaults, repaid_loans,
-            dependents, collateral, confidence, risk_level, interest_rate, emi,
-            recommended_amount, summary, fired_rules, reasons, rule_trace, created_at
+            dependents, late_payments, bankruptcies, collateral,
+            confidence, risk_level, interest_rate, emi,
+            recommended_amount, summary, fired_rules, reasons, rule_trace,
+            backward_analysis, explanation, inference_method, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_name,
@@ -113,13 +123,15 @@ def save_application(cursor, user_name, form_data, result):
             form_data.get("cnic", ""),
             int(form_data.get("expenses", 0)),
             int(form_data.get("existing_debt", 0)),
-            int(form_data.get("job_years", 0)),
+            float(form_data.get("job_years", 0)),
             form_data.get("tax_filer", "no"),
             form_data.get("loan_purpose", ""),
             int(form_data.get("loan_term", 60)),
             int(form_data.get("defaults", 0)),
             int(form_data.get("repaid_loans", 0)),
             int(form_data.get("dependents", 0)),
+            int(form_data.get("late_payments", 0)),
+            int(form_data.get("bankruptcies", 0)),
             form_data.get("collateral", "no"),
             result["confidence"],
             result["risk_level"],
@@ -130,6 +142,9 @@ def save_application(cursor, user_name, form_data, result):
             fired_rules,
             reasons,
             rule_trace,
+            backward,
+            explanation,
+            inference_method,
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         ),
     )
@@ -146,4 +161,12 @@ def parse_application_row(row):
                 app[key] = []
         else:
             app[key] = []
+    for key in ("backward_analysis",):
+        if app.get(key):
+            try:
+                app[key] = json.loads(app[key])
+            except (json.JSONDecodeError, TypeError):
+                app[key] = {}
+        else:
+            app[key] = {}
     return app

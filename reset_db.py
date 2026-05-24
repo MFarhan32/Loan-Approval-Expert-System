@@ -1,20 +1,52 @@
+"""
+reset_db.py — Full database reset script
+-----------------------------------------
+Deletes ALL users and ALL applications.
+Creates a fresh admin account.
+
+Run: python reset_db.py
+"""
+
 import sqlite3
+from werkzeug.security import generate_password_hash
 
-db_path = "database.db"  # make sure this points to your actual database
+DB_PATH = "database.db"
 
-conn = sqlite3.connect(db_path)
+ADMIN_NAME     = "Admin"
+ADMIN_EMAIL    = "admin@gmail.com"
+ADMIN_PASSWORD = "admin123"
+ADMIN_ROLE     = "admin"
+
+conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()
 
-# Delete all users except the admin
-cursor.execute("DELETE FROM users WHERE role != 'admin';")
+# 1. Wipe all applications
+cursor.execute("DELETE FROM applications;")
+print(f"✅ Applications deleted: {cursor.rowcount} rows removed.")
+
+# 2. Wipe all users
+cursor.execute("DELETE FROM users;")
+print(f"✅ Users deleted: {cursor.rowcount} rows removed.")
+
+# 3. Reset auto-increment counters
+cursor.execute("DELETE FROM sqlite_sequence WHERE name='applications';")
+cursor.execute("DELETE FROM sqlite_sequence WHERE name='users';")
+print("✅ ID counters reset to 0.")
+
+# 4. Create fresh admin
+hashed_password = generate_password_hash(ADMIN_PASSWORD)
+cursor.execute(
+    "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+    (ADMIN_NAME, ADMIN_EMAIL, hashed_password, ADMIN_ROLE),
+)
+print(f"✅ Admin created — Email: {ADMIN_EMAIL} | Password: {ADMIN_PASSWORD}")
 
 conn.commit()
-
-# Show remaining users
-cursor.execute("SELECT id, name, email, role FROM users;")
-for row in cursor.fetchall():
-    print(row)
-
 conn.close()
 
-print("All non-admin users deleted. Only admin remains.")
+print()
+print("=" * 45)
+print("  Database reset complete!")
+print(f"  Login: {ADMIN_EMAIL}")
+print(f"  Password: {ADMIN_PASSWORD}")
+print("=" * 45)

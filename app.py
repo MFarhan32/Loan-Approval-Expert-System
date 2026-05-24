@@ -54,6 +54,8 @@ def rules_for_display():
             "description": rule["description"],
             "cf": rule["cf"],
             "cf_label": "Positive" if rule["cf"] >= 0 else "Negative",
+            "category": rule.get("category", "General"),
+            "priority": rule.get("priority", 2),
         }
         for rule in RULES
     ]
@@ -220,12 +222,24 @@ def dashboard():
         (user_name,),
     )
     rejected = cursor.fetchone()[0]
+    cursor.execute(
+        "SELECT COUNT(*) FROM applications WHERE user_name=? AND decision='MANUAL REVIEW'",
+        (user_name,),
+    )
+    manual_review = cursor.fetchone()[0]
+    cursor.execute(
+        "SELECT COUNT(*) FROM applications WHERE user_name=? AND decision='CONDITIONAL'",
+        (user_name,),
+    )
+    conditional = cursor.fetchone()[0]
     conn.close()
     return render_template(
         "dashboard.html",
         total_applications=total_applications,
         approved=approved,
         rejected=rejected,
+        manual_review=manual_review,
+        conditional=conditional,
     )
 
 
@@ -325,9 +339,18 @@ def admin_dashboard_page():
     approved = cursor.fetchone()[0]
     cursor.execute("SELECT COUNT(*) FROM applications WHERE decision='REJECTED'")
     rejected = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM applications WHERE decision='MANUAL REVIEW'")
+    manual_review = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM applications WHERE decision='CONDITIONAL'")
+    conditional = cursor.fetchone()[0]
     conn.close()
     return render_template(
-        "admin_dashboard.html", total=total, approved=approved, rejected=rejected
+        "admin_dashboard.html",
+        total=total,
+        approved=approved,
+        rejected=rejected,
+        manual_review=manual_review,
+        conditional=conditional,
     )
 
 
@@ -366,7 +389,7 @@ def admin_application_detail(app_id):
 @login_required(role="admin")
 def admin_update_decision(app_id):
     new_decision = request.form.get("decision", "").upper()
-    if new_decision not in ("APPROVED", "REJECTED"):
+    if new_decision not in ("APPROVED", "REJECTED", "CONDITIONAL"):
         flash("Invalid decision.", "error")
         return redirect(url_for("admin_application_detail", app_id=app_id))
 
@@ -379,9 +402,9 @@ def admin_update_decision(app_id):
         flash("Application not found.", "error")
         return redirect(url_for("admin_applications"))
 
-    if row["decision"] != "MANUAL REVIEW":
+    if row["decision"] not in ("MANUAL REVIEW", "CONDITIONAL"):
         conn.close()
-        flash("Only MANUAL REVIEW applications can be updated.", "error")
+        flash("Only MANUAL REVIEW or CONDITIONAL applications can be updated.", "error")
         return redirect(url_for("admin_application_detail", app_id=app_id))
 
     cursor.execute(

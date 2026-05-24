@@ -48,6 +48,8 @@
                             <span class="badge approved">Approved</span>
                         {% elif app.decision == 'REJECTED' %}
                             <span class="badge rejected">Rejected</span>
+                        {% elif app.decision == 'CONDITIONAL' %}
+                            <span class="badge conditional">Conditional</span>
                         {% else %}
                             <span class="badge review">Review</span>
                         {% endif %}

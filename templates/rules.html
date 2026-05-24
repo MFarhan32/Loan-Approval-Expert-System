@@ -26,7 +26,26 @@
 <div class="page-header">
     <span class="header-badge">Expert System</span>
     <h1>Rules Knowledge Base</h1>
-    <p>{{ rules_count }} production rules used by forward-chaining inference. Each rule has a certainty factor (CF) when its condition matches applicant data.</p>
+    <p>{{ rules_count }} production rules used by forward-chaining inference engine. Each rule has a certainty factor (CF) and priority level for conflict resolution.</p>
+</div>
+
+<div class="metrics-grid" style="margin-bottom:24px;">
+    <div class="metric-item-card">
+        <span class="label">Total Rules</span>
+        <span class="value">{{ rules_count }}</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">Positive Rules</span>
+        <span class="value" style="color:var(--status-approved);">{{ rules | selectattr('cf', 'ge', 0) | list | length }}</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">Negative Rules</span>
+        <span class="value" style="color:var(--status-rejected);">{{ rules | selectattr('cf', 'lt', 0) | list | length }}</span>
+    </div>
+    <div class="metric-item-card">
+        <span class="label">Inference Method</span>
+        <span class="value" style="font-size:13px;">Forward + Backward Chaining</span>
+    </div>
 </div>
 
 <div class="table-container">
@@ -38,8 +57,10 @@
             <thead>
                 <tr>
                     <th>Rule ID</th>
+                    <th>Category</th>
                     <th>Description</th>
                     <th>CF</th>
+                    <th>Priority</th>
                     <th>Type</th>
                 </tr>
             </thead>
@@ -47,8 +68,14 @@
                 {% for rule in rules %}
                 <tr>
                     <td data-label="Rule ID"><code>{{ rule.id }}</code></td>
+                    <td data-label="Category"><span style="font-size:12px;opacity:0.8;">{{ rule.category }}</span></td>
                     <td data-label="Description">{{ rule.description }}</td>
                     <td data-label="CF" class="{% if rule.cf >= 0 %}cf-pos{% else %}cf-neg{% endif %}">{{ rule.cf }}</td>
+                    <td data-label="Priority">
+                        <span class="badge {% if rule.priority == 1 %}rejected{% elif rule.priority == 2 %}review{% else %}approved{% endif %}">
+                            P{{ rule.priority }}
+                        </span>
+                    </td>
                     <td data-label="Type">
                         <span class="badge {% if rule.cf >= 0 %}approved{% else %}rejected{% endif %}">{{ rule.cf_label }}</span>
                     </td>
@@ -59,8 +86,18 @@
     </div>
 </div>
 
-<div class="result-card">
+<div class="result-card" style="margin-top:24px;">
     <h2>Decision Thresholds</h2>
-    <p>After all matching rules are combined: <strong>CF ≥ 0.5 → APPROVED</strong>, <strong>0 ≤ CF &lt; 0.5 → MANUAL REVIEW</strong>, <strong>CF &lt; 0 → REJECTED</strong>. Confidence % is derived from final CF.</p>
+    <p>After all matching rules are combined using MYCIN certainty factor formula:
+    <strong>CF ≥ 0.5 → APPROVED</strong> &nbsp;|&nbsp;
+    <strong>0.1 ≤ CF &lt; 0.5 → MANUAL REVIEW</strong> &nbsp;|&nbsp;
+    <strong>-0.1 ≤ CF &lt; 0.1 → CONDITIONAL</strong> &nbsp;|&nbsp;
+    <strong>CF &lt; -0.1 → REJECTED</strong>.
+    Confidence % = ((CF + 1) / 2) × 100.</p>
+</div>
+
+<div class="result-card" style="margin-top:16px;">
+    <h2>Conflict Resolution Strategy</h2>
+    <p>Priority-1 rules (hard banking regulations) are weighted <strong>1.5×</strong>, Priority-2 rules at <strong>1.0×</strong>, and Priority-3 rules (soft heuristics) at <strong>0.7×</strong>. This ensures SBP-mandated constraints dominate when they conflict with softer scoring factors.</p>
 </div>
 {% endblock %}
