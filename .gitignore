@@ -1,4 +1,8 @@
 __pycache__/
-*.pyc
-*.pyo
+*.py[co]
 *.db
+.venv/
+venv/
+.env
+loan_report.pdf
+static/reports/*.pdf

@@ -34,7 +34,7 @@ from utils.auth import (
 from utils.validators import validate_signup, validate_application_form
 
 app = Flask(__name__)
-app.secret_key = "loan_ai_secret"
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 create_tables()
 
@@ -490,4 +490,4 @@ def seed_demo():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
